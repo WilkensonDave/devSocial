@@ -4,7 +4,7 @@ import uuid
 from django.db import models
 from django.utils import timezone
 
-class UserManager(BaseUserManager):
+class CustomUserManager(BaseUserManager):
     """how users are created"""
     def create_user(self, email, username, password=None, **extra_fields):
         if not email:
@@ -31,7 +31,32 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     account_suspended = models.BooleanField(default=False)
+    suspension_reason = models.TextField(blank=True, default="")
     created_at = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)
+
+    email_verified = models.BooleanField(default=False)
+    email_verification_token = models.UUIDField(default=uuid.uuid4, editable=False)
+    password_reset_token = models.CharField(max_length=255, blank=True, null=True, default="")
+
+    profile_picture = models.ImageField(upload_to="profile_pictures/", blank=True, null=True)
+    is_deleted = models.BooleanField(default=False)
+    deleted_at = models.DateTimeField(null=True, blank=True)
+
+    is_online = models.BooleanField(default=False)
+    last_seen = models.DateTimeField(null=True, blank=True)
+
+    objects = CustomUserManager()
+
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS = ["username"]
+    full_name = models.CharField(max_length=255, blank=True, null=True)
+
+    class Meta:
+        db_table = "users"
+
+    def __str__(self):
+        return self.email
+
 
 
